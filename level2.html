@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>SDGs 性別平權-情境題</title>
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: url('321.jpg') no-repeat center center fixed;
+    background-size: cover;
+}
+header {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 20px;
+    background-color: rgba(255,255,255,0.8);
+}
+#score { font-weight: bold; }
+.flower {
+    width: 80px;
+    height: 80px;
+    background: url('flower.png') no-repeat center center;
+    background-size: contain;
+    position: absolute;
+    cursor: pointer;
+}
+.questionBox {
+    display: none;
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 15px #000;
+    z-index: 100;
+    width: 500px;
+}
+.droppable {
+    border: 2px dashed #2196F3;
+    border-radius: 5px;
+    padding: 10px;
+    min-height: 50px;
+    margin: 10px 0;
+    background-color: #f9f9f9;
+}
+.draggable {
+    padding: 5px 10px;
+    margin: 5px;
+    border: 2px solid #f44336;
+    border-radius: 5px;
+    display: inline-block;
+    cursor: grab;
+    background-color: #fff;
+}
+#resultBox {
+    display: none;
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 0 20px #000;
+    text-align: center;
+    z-index: 200;
+}
+button { padding: 10px 20px; font-size: 16px; margin-top: 15px; cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+    <div>SDGs 性別平權-情境題</div>
+    <div>答對題數：<span id="score">0</span>/5</div>
+</header>
+
+<div id="flowers"></div>
+
+<div id="questionBox" class="questionBox">
+    <div id="questionTitle"></div>
+    <div id="equalArea">
+        <p>拖到「性別平等」:</p>
+        <div id="equalBox" class="droppable"></div>
+    </div>
+    <div id="unequalArea">
+        <p>拖到「性別不平等」:</p>
+        <div id="unequalBox" class="droppable"></div>
+    </div>
+    <button id="submitBtn">提交答案</button>
+</div>
+
+<div id="resultBox">
+    <div id="resultText" style="font-size:24px; font-weight:bold; margin-bottom:15px;"></div>
+    <button id="actionBtn"></button>
+</div>
+
+<script>
+const questions = [
+    {choices:["女性也能擔任CEO","只男性適合領導"], answers:["equal","unequal"]},
+    {choices:["男性也能請育嬰假","家務只由女性負責"], answers:["equal","unequal"]},
+    {choices:["男女薪資應平等","男性工作比女性重要"], answers:["equal","unequal"]},
+    {choices:["女性參與政治應鼓勵","女性不適合參政"], answers:["equal","unequal"]},
+    {choices:["教育機會男女平等","女生不需高等教育"], answers:["equal","unequal"]}
+];
+
+let score = 0;
+let currentQ = 0;
+let answeredQuestions = new Set();
+
+const scoreDisplay = document.getElementById('score');
+const flowersContainer = document.getElementById('flowers');
+const questionBox = document.getElementById('questionBox');
+const questionTitle = document.getElementById('questionTitle');
+const equalBox = document.getElementById('equalBox');
+const unequalBox = document.getElementById('unequalBox');
+const submitBtn = document.getElementById('submitBtn');
+const resultBox = document.getElementById('resultBox');
+const resultText = document.getElementById('resultText');
+const actionBtn = document.getElementById('actionBtn');
+
+const flowerElements = [];
+
+// 拖曳功能
+function allowDrop(ev){ ev.preventDefault(); }
+function drag(ev){ ev.dataTransfer.setData("text", ev.target.id); }
+function drop(ev){ 
+    ev.preventDefault(); 
+    const data = ev.dataTransfer.getData("text"); 
+    ev.target.appendChild(document.getElementById(data)); 
+}
+
+// 生成5個花，每個花對應1題組
+for(let i=0;i<5;i++){
+    const flower = document.createElement('div');
+    flower.className = 'flower';
+    flower.style.left = Math.random()*700 + 'px';
+    flower.style.top = Math.random()*200 + 300 + 'px';
+    flower.dataset.index = i;
+    flower.addEventListener('click', ()=>openQuestion(i));
+    flowersContainer.appendChild(flower);
+    flowerElements.push(flower);
+}
+
+// 打開題組
+function openQuestion(index){
+    currentQ = index;
+    questionBox.style.display = 'block';
+    questionTitle.textContent = `題組 ${index+1}`;
+    equalBox.innerHTML = '';
+    unequalBox.innerHTML = '';
+    // 移除舊 draggable
+    const oldDraggables = questionBox.querySelectorAll('.draggable');
+    oldDraggables.forEach(d=>d.remove());
+    // 建立 draggable
+    const q = questions[index];
+    q.choices.forEach((text,i)=>{
+        const div = document.createElement('div');
+        div.textContent = text;
+        div.className = 'draggable';
+        div.id = `choice-${index}-${i}`;
+        div.draggable = true;
+        div.addEventListener('dragstart', drag);
+        questionBox.appendChild(div);
+    });
+}
+
+// 提交答案
+submitBtn.addEventListener('click', ()=>{
+    const q = questions[currentQ];
+    let correct = 0;
+    // 檢查 equalBox
+    for(let i=0; i<equalBox.children.length; i++){
+        if(equalBox.children[i].textContent === q.choices[0]) correct++;
+    }
+    // 檢查 unequalBox
+    for(let i=0; i<unequalBox.children.length; i++){
+        if(unequalBox.children[i].textContent === q.choices[1]) correct++;
+    }
+    if(correct === q.choices.length){
+        score++;
+        scoreDisplay.textContent = score;
+        alert("答對了！");
+    } else {
+        alert("答錯了！");
+    }
+    answeredQuestions.add(currentQ);
+    questionBox.style.display = 'none';
+    flowerElements[currentQ].style.display = 'none';
+    checkEndGame();
+});
+
+// 結束判定
+function checkEndGame(){
+    if(answeredQuestions.size === questions.length){
+        resultBox.style.display='block';
+        let levelText='';
+        if(score<=1){
+            levelText='再加油';
+            actionBtn.textContent='再次挑戰';
+            actionBtn.onclick=()=>location.reload();
+        } else if(score<=4){
+            levelText='進步中';
+            actionBtn.textContent='再次挑戰';
+            actionBtn.onclick=()=>location.reload();
+        } else{
+            levelText='平權達人';
+            actionBtn.textContent='前往下一關';
+            actionBtn.onclick=()=>location.href='level3.html';
+        }
+        resultText.textContent=`你的等級：${levelText}`;
+    }
+}
+
+// 設置 droppable
+equalBox.addEventListener('dragover', allowDrop);
+unequalBox.addEventListener('dragover', allowDrop);
+equalBox.addEventListener('drop', drop);
+unequalBox.addEventListener('drop', drop);
+</script>
+</body>
+</html>

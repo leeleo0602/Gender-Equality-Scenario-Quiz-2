@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SDGs 性別平權</title>
+<style>
+    body {
+        margin: 0;
+        font-family: 'Microsoft JhengHei', sans-serif;
+        background: url('123.png') no-repeat center center fixed;
+        background-size: cover;
+    }
+    header {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 20px;
+        background-color: rgba(255,255,255,0.7);
+    }
+    #houses {
+        position: relative;
+        width: 100%;
+        height: 80vh;
+        margin-top: 20px;
+    }
+    .house {
+        position: absolute;
+        width: 80px;
+        height: 80px;
+        background: url('house.png') no-repeat center center;
+        background-size: contain;
+        cursor: pointer;
+        transition: opacity 0.5s;
+    }
+    #result {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(255,255,255,0.9);
+        padding: 20px;
+        border-radius: 10px;
+        display: none;
+        text-align: center;
+    }
+    #result button {
+        margin-top: 10px;
+        padding: 5px 15px;
+        font-size: 16px;
+    }
+</style>
+</head>
+<body>
+<header>
+    <div id="title">SDGs 性別平權</div>
+    <div id="score">答對題數: 0</div>
+</header>
+
+<div id="houses">
+    <!-- 房子位置更分散 -->
+    <div class="house" style="top:30px; left:50px;" data-question="0"></div>
+    <div class="house" style="top:100px; left:300px;" data-question="1"></div>
+    <div class="house" style="top:200px; left:600px;" data-question="2"></div>
+    <div class="house" style="top:150px; left:1700px;" data-question="3"></div>
+    <div class="house" style="top:300px; left:1100px;" data-question="4"></div>
+    <div class="house" style="top:350px; left:500px;" data-question="5"></div>
+    <div class="house" style="top:400px; left:1200px;" data-question="6"></div>
+    <div class="house" style="top:450px; left:650px;" data-question="7"></div>
+    <div class="house" style="top:150px; left:1800px;" data-question="8"></div>
+    <div class="house" style="top:250px; left:400px;" data-question="9"></div>
+</div>
+
+<div id="result">
+    <div id="resultText"></div>
+    <button id="retryBtn" style="display:none;">重新挑戰</button>
+    <button id="nextBtn" style="display:none;" onclick="location.href='level2.html'">前往下一關</button>
+</div>
+
+<script>
+const questions = [
+    {q: "性別平權是指什麼？", options: ["男女享有平等機會", "女性優先", "男性主導", "無性別差異"], answer: 0},
+    {q: "哪一個行為有助於性別平權？", options: ["支持女性受教育", "只雇用男性", "限制女性工作", "忽略女性意見"], answer: 0},
+    {q: "性別平權重要性在於？", options: ["促進社會公正", "讓男性更強", "讓女性主導", "無關社會"], answer: 0},
+    {q: "下列哪一項不是性別歧視？", options: ["平等薪資", "限制女性工作", "偏見招聘", "不尊重女性意見"], answer: 0},
+    {q: "推動性別平權對企業有什麼好處？", options: ["提升創新力", "降低利潤", "增加偏見", "無影響"], answer: 0},
+    {q: "教育中性別平權應該？", options: ["男女生都能平等學習", "只教育男生", "只教育女生", "不重視平等"], answer: 0},
+    {q: "家庭中性別平權表現？", options: ["家務公平分配", "女性全做家務", "男性全做家務", "不談家務"], answer: 0},
+    {q: "哪個政策可促進性別平權？", options: ["平等聘用政策", "男性優先政策", "女性限制政策", "薪資歧視政策"], answer: 0},
+    {q: "職場中性別平權包含？", options: ["薪資平等", "男性加薪", "女性加班", "無差別待遇"], answer: 0},
+    {q: "性別平權的核心價值是？", options: ["尊重與平等", "偏愛女性", "偏愛男性", "忽略性別"], answer: 0}
+];
+
+let score = 0;
+let answered = Array(questions.length).fill(false);
+
+document.querySelectorAll('.house').forEach(house => {
+    house.addEventListener('click', () => {
+        const qIndex = parseInt(house.getAttribute('data-question'));
+        if(answered[qIndex]) return;
+
+        const userAnswer = prompt(
+            questions[qIndex].q + "\n" + questions[qIndex].options.map((opt,i)=>`${i+1}. ${opt}`).join("\n")
+        );
+        if(userAnswer === null) return;
+
+        if(parseInt(userAnswer)-1 === questions[qIndex].answer){
+            score++;
+            document.getElementById('score').textContent = "答對題數: " + score;
+        }
+
+        answered[qIndex] = true;
+
+        // 房子消失
+        house.style.opacity = 0;
+        house.style.pointerEvents = 'none';
+
+        if(answered.every(a => a)){
+            const resultDiv = document.getElementById('result');
+            const resultText = document.getElementById('resultText');
+            resultDiv.style.display = 'block';
+            if(score >= 8){
+                resultText.textContent = `恭喜！你答對 ${score} 題，可以前往下一關！`;
+                document.getElementById('nextBtn').style.display = 'inline-block';
+            } else {
+                resultText.textContent = `你答對 ${score} 題，不夠8題，請重新挑戰！`;
+                document.getElementById('retryBtn').style.display = 'inline-block';
+            }
+        }
+    });
+});
+
+document.getElementById('retryBtn').addEventListener('click', () => {
+    location.reload();
+});
+</script>
+</body>
+</html>
